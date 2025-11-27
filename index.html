@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Vision Pro | Real-Time Object Intelligence</title>
+
+  <!-- TensorFlow.js + COCO-SSD model -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+
+  <!-- Our CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="logo-group">
+        <div class="logo-badge">
+          <div class="logo-dot"></div>
+        </div>
+        <div class="title-block">
+          <h1>
+            AI Vision Pro
+            <span class="title-badge">Object intelligence</span>
+          </h1>
+          <p>Real-time computer vision · Live camera + image lab · All in your browser.</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="chip-row">
+          <div class="chip chip-pill"><span>On-device processing</span></div>
+          <div class="chip"><span>Model: COCO-SSD</span></div>
+          <div class="chip"><span>~80 object classes</span></div>
+        </div>
+        <span>Tip: good lighting, clear objects, and a stable camera give the best detections.</span>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <!-- LEFT: CAMERA / VISION PANEL -->
+      <section class="vision-panel">
+        <div class="vision-header">
+          <div>
+            <div class="vision-title">
+              <span id="online-dot" class="status-dot offline"></span>
+              Visual stream · Detection feed
+            </div>
+            <div class="vision-sub" id="status-text">Loading model…</div>
+          </div>
+          <div class="vision-actions">
+            <span class="pill" id="mode-pill">Mode: Live camera</span>
+            <button class="btn" id="start-btn">
+              <span>▶</span> Start camera
+            </button>
+            <button class="btn secondary" id="stop-btn">
+              ⏹ Stop
+            </button>
+            <button class="btn secondary" id="upload-btn">
+              📷 Upload image
+            </button>
+            <input type="file" id="image-input" accept="image/*" style="display: none" />
+          </div>
+        </div>
+
+        <div class="vision-body">
+          <div class="video-wrapper">
+            <video id="video" autoplay playsinline muted></video>
+            <canvas id="canvas"></canvas>
+          </div>
+
+          <div class="vision-footer">
+            <div class="fps-indicator">
+              <div class="fps-bar">
+                <div class="fps-fill" id="fps-fill"></div>
+              </div>
+              <span id="fps-text">FPS: --</span>
+            </div>
+            <div>
+              <span class="pill-soft" id="resolution-text">Resolution: --</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: STATUS + DETECTIONS + SNAPSHOTS -->
+      <section class="right-panel">
+        <!-- STATUS / SETTINGS -->
+        <div class="card">
+          <h2>
+            System status
+            <span id="status-chip" class="status-pill bad">Offline</span>
+          </h2>
+          <p class="status-label">Pipeline</p>
+          <p class="status-value" id="pipeline-text">
+            Initializing TensorFlow runtime…
+          </p>
+          <div class="tag-row" style="margin-top: 4px;">
+            <span class="tag accent">Edge inference</span>
+            <span class="tag">No server required</span>
+            <span class="tag">WebRTC camera + static images</span>
+          </div>
+
+          <div class="divider"></div>
+
+          <p class="status-label">Detection threshold</p>
+          <div class="slider-row">
+            <input
+              type="range"
+              id="threshold-slider"
+              min="0.3"
+              max="0.9"
+              step="0.05"
+              value="0.5"
+            />
+            <span class="slider-value" id="threshold-value">50%</span>
+          </div>
+          <p class="status-help">
+            Lower threshold = more detections (including noisy ones). Higher threshold = fewer, more confident detections.
+          </p>
+        </div>
+
+        <!-- LIVE DETECTIONS -->
+        <div class="card">
+          <h2>
+            Live detections
+            <span><span id="object-count">0</span> objects</span>
+          </h2>
+          <p class="status-label">Last frame summary</p>
+          <p class="status-value" id="summary-text">No objects in view yet.</p>
+
+          <div class="list" id="detections-list">
+            <!-- Filled dynamically -->
+          </div>
+
+          <div class="key-row">
+            <span><span class="key-color"></span> Bounding box</span>
+            <span>Dynamic threshold</span>
+          </div>
+        </div>
+
+        <!-- SNAPSHOTS -->
+        <div class="card">
+          <h2>
+            Snapshots
+            <button class="btn secondary small" id="snapshot-btn">Save frame</button>
+          </h2>
+          <p class="status-label">Captured frames</p>
+          <div class="gallery" id="gallery">
+            <!-- thumbnails -->
+          </div>
+        </div>
+
+        <!-- SAFETY / INFO -->
+        <div class="card">
+          <h2>
+            Safety & tips
+            <span class="pill-soft">Client-side only</span>
+          </h2>
+          <p class="status-label">What this experience does</p>
+          <p class="status-value">
+            All processing happens directly in your browser. Camera frames and images are not uploaded to any server.
+          </p>
+          <div class="tag-row">
+            <span class="tag">Education</span>
+            <span class="tag">Rapid prototyping</span>
+            <span class="tag">Computer vision lab</span>
+          </div>
+          <div style="margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap;">
+            <span class="pill-soft">Use Chrome / Edge desktop for best performance</span>
+            <span class="pill-danger">Don’t use this demo with private/sensitive content</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Our JS -->
+  <script src="script.js"></script>
+</body>
+</html>
